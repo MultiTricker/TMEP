@@ -168,6 +168,15 @@ humidity. No need for this if you do not measure it.</p>
 
     <h2><a name="chagelog">Changelog</a></h2>
 
+  <h4>version 8.4.4 (2026-12-13)</h4>
+
+  <ul>
+    <li>Fixed security bug (reflected XSS) on History tab - parameters were printed without escaping, script scripts/tabs/historie.php can no longer be requested directly.</li>
+    <li>Parameter with date is now strictly validated as a real date and passed into SQL queries via prepared statements.</li>
+    <li>Escaped output of $_SERVER['PHP_SELF'] and ja/je parameters even when $zobrazitNastaveni is disabled.</li>
+    <li>Thank you kta1kri@kta1kri.com for reporting it!</li>
+  </ul>
+
   <h4>version 8.4.2, 8.4.3 (2023-02-20, 2023-06-22)</h4>
 
   <ul>

@@ -178,6 +178,15 @@ zda chcete zobrazovat naměřenou vlhkost (pokud nemáte vlkoměr, tak to nemus�
 
     <h2><a name="seznamzmen">Seznam změn</a></h2>
 
+    <h4>verze 8.4.4 (2026-12-13)</h4>
+
+    <ul>
+      <li>Opravena bezpečnostní chyba (reflected XSS) na záložce Historie - parametry ja, je a jenden se vypisovaly bez ošetření, skript scripts/tabs/historie.php již nelze volat přímo.</li>
+      <li>Parametr se nyní striktně kontroluje jako platné datum a do SQL dotazů se předává přes prepared statements.</li>
+      <li>Ošetřen výpis $_SERVER['PHP_SELF'] a parametrů ja/je i při vypnutém $zobrazitNastaveni.</li>
+      <li>Díky kta1kri@kta1kri.com za nahlášení chyby!</li>
+    </ul>
+
     <h4>verze 8.4.2, 8.4.3 (2023-02-20, 2023-06-22)</h4>
 
     <ul>

@@ -46,6 +46,10 @@ if($zobrazitNastaveni == 1)
 }
 else
 {
+    // nastaveni neni povoleno, vstup od uzivatele ignorujeme
+    $_GET['ja'] = $l;
+    $_GET['je'] = $u;
+
     require_once "../language/" . $l . ".php";       // skript s jazykovou mutaci
 }
 

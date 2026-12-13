@@ -37,7 +37,8 @@ Attribution—Noncommercial—Share Alike
 
 ### Version history
 
-  * **Version 8.4.3 released at 2023-06-22** Fixed bug with $minDate initialization.
+  * **Version 8.4.4 released at 2026-12-13** Fixed reflected XSS and unescaped SQL input on History tab (scripts/tabs/historie.php) and hardened output. Thank you kta1kri@kta1kri.com for reporting it!
+  * Version 8.4.3 released at 2023-06-22 Fixed bug with $minDate initialization.
   * Version 8.4.2 released at 2023-02-20 Yet another tiny fix to be compatible with PHP 8.
   * Version 8.4.1 released at 2022-02-02 Another tiny fix to be compatible with PHP 8, tested also on PHP 8.1.1
   * Version 8.4 released at 2021-10-05 Small fix to be compatible with PHP 8 and some other code improvements along the way

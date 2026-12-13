@@ -1,42 +1,55 @@
 <?php
 
-// jednoduche osetreni vstupu
-if (!isset($_GET['jenden']))$_GET['jenden'] = "";
-if (!isset($_GET['rozsahod']))$_GET['rozsahod'] = "";
-if (!isset($_GET['rozsahdo']))$_GET['rozsahdo'] = "";
+// Skript je urcen pouze pro vlozeni z index.php, primy pristup nepovolujeme
+if(!isset($GLOBALS["DBC"], $lang) OR realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__FILE__))
+{
+    http_response_code(403);
+    exit;
+}
 
-if(strlen($_GET['jenden']) > 10 OR !is_numeric(substr($_GET['jenden'], 0, 4)) OR !is_numeric(substr($_GET['jenden'], 5, 2)))
+// osetreni vstupu - povolujeme pouze platne datum ve formatu YYYY-MM-DD
+if(!function_exists('historieValidniDatum'))
+{
+    function historieValidniDatum($datum)
+    {
+        return is_string($datum)
+            AND preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $datum, $m)
+            AND checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
+    }
+}
+
+if(!isset($_GET['jenden']) OR !historieValidniDatum($_GET['jenden']))
 {
     $_GET['jenden'] = date("Y-m-d", mktime(date("H"), date("i"), date("s"), date("m"), date("d") - 1, date("Y")));
 }
-if(strlen($_GET['rozsahod']) > 10 OR !is_numeric(substr($_GET['rozsahod'], 0, 4)) OR !is_numeric(substr($_GET['rozsahod'], 5, 2)))
+if(!isset($_GET['rozsahod']) OR !historieValidniDatum($_GET['rozsahod']))
 {
     $_GET['rozsahod'] = date("Y-m-d", mktime(date("H"), date("i"), date("s"), date("m"), date("d") - 2, date("Y")));
 }
-if(strlen($_GET['rozsahdo']) > 10 OR !is_numeric(substr($_GET['rozsahdo'], 0, 4)) OR !is_numeric(substr($_GET['rozsahdo'], 5, 2)))
+if(!isset($_GET['rozsahdo']) OR !historieValidniDatum($_GET['rozsahdo']))
 {
     $_GET['rozsahdo'] = date("Y-m-d", mktime(date("H"), date("i"), date("s"), date("m"), date("d") - 1, date("Y")));
 }
 
 // formular pro den
-echo "<form method='GET' action='{$_SERVER['PHP_SELF']}#historie'>
+echo "<form method='GET' action='" . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES) . "#historie'>
           <fieldset>
           <legend>{$lang['zobrazitden']}</legend>
-          <input type='hidden' name='ja' value='{$_GET['ja']}'>
-          <input type='hidden' name='je' value='{$_GET['je']}'>
+          <input type='hidden' name='ja' value='" . htmlspecialchars((string)$_GET['ja'], ENT_QUOTES) . "'>
+          <input type='hidden' name='je' value='" . htmlspecialchars((string)$_GET['je'], ENT_QUOTES) . "'>
           <input type='hidden' name='typ' value='0'>
           <p>
-            <label for='jenden'>{$lang['den']}:</label> <input type='text' name='jenden' id='jenden' value='{$_GET['jenden']}'>
+            <label for='jenden'>{$lang['den']}:</label> <input type='text' name='jenden' id='jenden' value='" . htmlspecialchars($_GET['jenden'], ENT_QUOTES) . "'>
             <input type='submit' class='submit' name='odeslani' value='{$lang['zobrazit']}'>
           </p>
           </fieldset>
       </form>";
 
 // odesilame a chceme zobrazit den
-if(isset($_GET['odeslani']) && $_GET['typ'] == 0)
+if(isset($_GET['odeslani']) && isset($_GET['typ']) && $_GET['typ'] == 0)
 {
 
-    $q = MySQLi_query($GLOBALS["DBC"], "SELECT den, mereni, MIN(nejnizsi), MAX(nejvyssi), AVG(prumer),
+    $stmt = MySQLi_prepare($GLOBALS["DBC"], "SELECT den, mereni, MIN(nejnizsi), MAX(nejvyssi), AVG(prumer),
                                                MIN(nejnizsi_vlhkost), MAX(nejvyssi_vlhkost), AVG(prumer_vlhkost),
                                                MIN(0nejnizsi), MAX(0nejvyssi), AVG(0prumer),
                                                MIN(1nejnizsi), MAX(1nejvyssi), AVG(1prumer),
@@ -87,8 +100,11 @@ if(isset($_GET['odeslani']) && $_GET['typ'] == 0)
                                                MIN(22nejnizsi_vlhkost), MAX(22nejvyssi_vlhkost), AVG(22prumer_vlhkost),
                                                MIN(23nejnizsi_vlhkost), MAX(23nejvyssi_vlhkost), AVG(23prumer_vlhkost)
                                         FROM tme_denni
-                                        WHERE den = '{$_GET['jenden']}'
+                                        WHERE den = ?
                                         GROUP BY den;");
+    MySQLi_stmt_bind_param($stmt, "s", $_GET['jenden']);
+    MySQLi_stmt_execute($stmt);
+    $q = MySQLi_stmt_get_result($stmt);
 
     if(MySQLi_num_rows($q) == 0)
     {
@@ -165,11 +181,15 @@ if(isset($_GET['odeslani']) && $_GET['typ'] == 0)
                 <td class='radekVelky' colspan='5'>{$lang['namerenehodnotyvprubehulet']}</td>
               </tr>";
 
-        $qL = MySQLi_query($GLOBALS["DBC"], "SELECT den, mereni, MIN(nejnizsi), MAX(nejvyssi), AVG(prumer),
+        $stmtL = MySQLi_prepare($GLOBALS["DBC"], "SELECT den, mereni, MIN(nejnizsi), MAX(nejvyssi), AVG(prumer),
                                                     MIN(nejnizsi_vlhkost), MAX(nejvyssi_vlhkost), AVG(prumer_vlhkost)
                                              FROM tme_denni
-                                             WHERE den LIKE '%-" . substr($_GET['jenden'], 5, 6) . "'
+                                             WHERE den LIKE ?
                                              GROUP BY den;");
+        $denVRoce = "%-" . substr($_GET['jenden'], 5, 6);
+        MySQLi_stmt_bind_param($stmtL, "s", $denVRoce);
+        MySQLi_stmt_execute($stmtL);
+        $qL = MySQLi_stmt_get_result($stmtL);
 
         while($t = MySQLi_fetch_assoc($qL))
         {
